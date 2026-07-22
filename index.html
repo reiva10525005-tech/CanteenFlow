@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CanteenFlow App Prototype</title>
+  <!-- Google Font & FontAwesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #e2e8f0;
+      /* Background Polkadot Luar Frame */
+      background-image: radial-gradient(#cbd5e1 2px, transparent 2px);
+      background-size: 20px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px 0;
+    }
+
+    /* Pattern Polkadot Utilities */
+    .polka-bg {
+      background-image: radial-gradient(rgba(30, 41, 59, 0.1) 2px, transparent 2px);
+      background-size: 14px 14px;
+    }
+
+    .polka-bg-light {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.35) 2px, transparent 2px);
+      background-size: 14px 14px;
+    }
+
+    /* Device Mobile Shell Mockup */
+    .mobile-frame {
+      width: 390px;
+      height: 820px;
+      background-color: #ffffff;
+      border-radius: 40px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+      border: 12px solid #1e293b;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Dynamic Content Container */
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 75px;
+      position: relative;
+      background-color: #f8fafc;
+      /* Motif Polkadot Halus Dalam Aplikasi */
+      background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+    }
+
+    /* Screen Views */
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background-color: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: none; /* Sembunyi secara default sebelum login */
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: none;
+      flex: 1;
+    }
+
+    .nav-item i {
+      font-size: 18px;
+    }
+
+    .nav-item.active {
+      color: #e11d48;
+    }
+
+    /* Component: Toast Notification */
+    .toast {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      background-color: #10b981;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      transform: translateY(-80px);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 200;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+    }
+
+    /* UI Header Banners */
+    .header-banner {
+      padding: 24px 20px 20px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      position: relative;
+    }
+
+    .header-nav-back {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .btn-back {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #1e293b;
+    }
+
+    .bg-blue { background-color: #d7e9f7; }
+    .bg-yellow { background-color: #fef08a; }
+    .bg-pink { background-color: #f7c5cc; }
+    .bg-dark { background-color: #1e293b; color: white; }
+
+    .subtitle-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .title-large {
+      font-size: 20px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    /* Form Input Component */
+    .input-field {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      outline: none;
+      margin-top: 4px;
+      background: white;
+      transition: border-color 0.2s;
+    }
+
+    .input-field:focus {
+      border-color: #0284c7;
+    }
+
+    /* Form Components & Chips */
+    .search-box {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      padding: 6px 12px;
+      border-radius: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      padding: 8px;
+      font-size: 13px;
+    }
+
+    .chips-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 0 16px;
+    }
+
+    .chip {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: #d7e9f7;
+      border-color: #b0d4f1;
+      color: #1e293b;
+    }
+
+    /* Food Grid & Cards */
+    .food-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .food-card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #f1f5f9;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .food-thumb {
+      height: 100px;
+      background-color: #f1f5f9;
+      position: relative;
+    }
+
+    .food-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .rating-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 2px 6px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .food-info {
+      padding: 10px;
+    }
+
+    .food-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .food-stall {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .food-price {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      background-color: #1e293b;
+      color: #ffffff;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Map Graphic Mockup for Pickup Planner */
+    .map-container {
+      height: 260px;
+      background: #e2e8f0;
+      border-radius: 20px;
+      margin: 16px 0;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background-image: 
+        linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .map-building {
+      position: absolute;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .map-route-line {
+      position: absolute;
+      top: 65px;
+      left: 280px;
+      width: 130px;
+      height: 40px;
+      border-left: 3px dashed #0284c7;
+      border-bottom: 3px dashed #0284c7;
+    }
+
+    .map-pin {
+      position: absolute;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    /* Modal Sheet */
+    .modal-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 150;
+      display: none;
+      align-items: flex-end;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      background: #ffffff;
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding: 20px;
+      max-height: 85%;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mobile-frame">
+    <!-- Toast Notification -->
+    <div id="appToast" class="toast">
+      <i class="fa-solid fa-circle-check"></i>
+      <span id="toastMessage">Aksi berhasil!</span>
+    </div>
+
+    <!-- App Content Wrapper -->
+    <div class="app-content">
+
+      <!-- ================= 0. LOGIN / SIGN IN SCREEN ================= -->
+      <div id="screen-login" class="screen active">
+        <div class="header-banner bg-blue polka-bg" style="text-align: center; padding-top: 40px; padding-bottom: 30px;">
+          <div style="width: 70px; height: 70px; background: white; border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+            <i class="fa-solid fa-utensils" style="font-size: 28px; color: #e11d48;"></i>
+          </div>
+          <div class="subtitle-label">CAMPUS DINING APP</div>
+          <div class="title-large" style="font-size: 24px;">Canteen<span style="color: #e11d48;">Flow</span></div>
+        </div>
+
+        <div style="padding: 24px 20px;">
+          <h3 style="font-size: 16px; color: #1e293b; margin-bottom: 4px;">Masuk Akun Mahasiswa 🎓</h3>
+          <p style="font-size: 11px; color: #64748b; margin-bottom: 20px;">Silakan isi nama & NIM untuk mengakses layanan kantin tanpa antre.</p>
+
+          <form onsubmit="handleLogin(event)">
+            <div style="margin-bottom: 14px;">
+              <span class="subtitle-label">NAMA LENGKAP</span>
+              <input type="text" id="inputName" class="input-field" placeholder="Masukkan nama kamu..." required>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+              <span class="subtitle-label">NIM / ID MAHASISWA</span>
+              <input type="number" id="inputNIM" class="input-field" placeholder="Contoh: 10123049" required>
+            </div>
+
+            <button type="submit" class="btn-primary" style="background: #1e293b; color: white;">
+              <i class="fa-solid fa-right-to-bracket"></i> Masuk ke CanteenFlow
+            </button>
+          </form>
+
+          <div style="text-align: center; margin-top: 16px;">
+            <span style="font-size: 11px; color: #0284c7; font-weight: 700; cursor: pointer;" onclick="quickLoginDemo()">
+              ⚡ Demo Login Cepat
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 1. HOME SCREEN ================= -->
+      <div id="screen-home" class="screen">
+        <div class="header-banner bg-blue polka-bg" style="text-align: center;">
+          <div class="subtitle-label">CANTEENFLOW</div>
+          <div class="title-large">Welcome Back! ✨</div>
+        </div>
+        <div style="text-align: center; padding: 24px 20px;">
+          <!-- Foto Kantin -->
+          <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=300&auto=format&fit=crop" style="width: 85px; height: 85px; border-radius: 50%; object-fit: cover; margin-bottom: 12px; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+          <h2 style="font-size: 22px; color: #1e293b;"><span class="user-display-name">Mahasiswa</span></h2>
+          <p style="font-size: 12px; color: #94a3b8; margin: 4px 0 16px;">Smart Campus Dining • Wait-Free</p>
+          
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+            <button class="btn-primary" style="background: #d7e9f7; color: #1e293b;" onclick="switchTab('canteen')">
+              <i class="fa-solid fa-utensils"></i> Browse Canteen Menu
+            </button>
+            <button class="btn-primary" style="background: #fef08a; color: #1e293b;" onclick="switchTab('trip')">
+              <i class="fa-solid fa-route"></i> Plan Campus Pick-up
+            </button>
+            <button class="btn-primary" style="background: #f7c5cc; color: #1e293b;" onclick="switchTab('radar')">
+              <i class="fa-solid fa-chart-simple"></i> Canteen Live Crowd Radar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 2. CANTEEN MENU SCREEN ================= -->
+      <div id="screen-canteen" class="screen">
+        <div class="header-banner bg-yellow polka-bg">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; color: #64748b;">Hungry on campus?</span>
+            <span style="background: #ffebee; color: #e11d48; padding: 4px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; cursor: pointer;" onclick="switchTab('radar')">
+              Live Crowd Radar 📊
+            </span>
+          </div>
+          <div class="title-large" style="margin-top: 4px;">CanteenFlow Menu 🍽️</div>
+          
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass" style="color: #94a3b8; font-size: 13px;"></i>
+            <input type="text" placeholder="Search food or drinks...">
+          </div>
+        </div>
+
+        <div style="padding: 16px;">
+          <!-- Recent Searches -->
+          <span class="subtitle-label">RECENT SEARCHES</span>
+          <div class="chips-group">
+            <span class="chip">Chicken</span>
+            <span class="chip">Ramen</span>
+            <span class="chip">Matcha</span>
+            <span class="chip">Burger</span>
+          </div>
+
+          <!-- Main Categories -->
+          <span class="subtitle-label">MAIN CATEGORIES</span>
+          <div class="chips-group">
+            <span class="chip active">All Menu</span>
+            <span class="chip">🍚 Meals</span>
+            <span class="chip">🥤 Drinks</span>
+          </div>
+
+          <span class="subtitle-label" style="margin-top: 8px; display: block;">TOP RECOMMENDATIONS (4)</span>
+          
+          <!-- 4 FOOD ITEMS GRID -->
+          <div class="food-grid" style="margin-top: 8px;">
+            
+            <!-- Food 1 -->
+            <div class="food-card" onclick="openDetailModal('Crispy Spicy Chicken', 'Happy Chicken', 'Rp 15.000', '⭐ 4.8', 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&auto=format&fit=crop')">
+              <div class="food-thumb">
+                <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&auto=format&fit=crop">
+                <span class="rating-badge">⭐ 4.8</span>
+              </div>
+              <div class="food-info">
+                <div class="food-name">Crispy Chicken</div>
+                <div class="food-stall">Happy Chicken</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                  <span class="food-price">Rp 15.000</span>
+                  <i class="fa-solid fa-plus-circle" style="color: #0284c7; font-size: 18px;"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Food 2 -->
+            <div class="food-card" onclick="openDetailModal('Spicy Beef Ramen', 'Tokyo Express', 'Rp 22.000', '⭐ 4.9', 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500&auto=format&fit=crop')">
+              <div class="food-thumb">
+                <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500&auto=format&fit=crop">
+                <span class="rating-badge">⭐ 4.9</span>
+              </div>
+              <div class="food-info">
+                <div class="food-name">Spicy Beef Ramen</div>
+                <div class="food-stall">Tokyo Express</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                  <span class="food-price">Rp 22.000</span>
+                  <i class="fa-solid fa-plus-circle" style="color: #0284c7; font-size: 18px;"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Food 3 -->
+            <div class="food-card" onclick="openDetailModal('Creamy Matcha Latte', 'Brewed Awakening', 'Rp 18.000', '⭐ 4.7', 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500&auto=format&fit=crop')">
+              <div class="food-thumb">
+                <img src="https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500&auto=format&fit=crop">
+                <span class="rating-badge">⭐ 4.7</span>
+              </div>
+              <div class="food-info">
+                <div class="food-name">Matcha Latte</div>
+                <div class="food-stall">Brewed Awakening</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                  <span class="food-price">Rp 18.000</span>
+                  <i class="fa-solid fa-plus-circle" style="color: #0284c7; font-size: 18px;"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Food 4 -->
+            <div class="food-card" onclick="openDetailModal('Smash Cheese Burger', 'Burger Time', 'Rp 25.000', '⭐ 4.8', 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop')">
+              <div class="food-thumb">
+                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop">
+                <span class="rating-badge">⭐ 4.8</span>
+              </div>
+              <div class="food-info">
+                <div class="food-name">Cheese Burger</div>
+                <div class="food-stall">Burger Time</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                  <span class="food-price">Rp 25.000</span>
+                  <i class="fa-solid fa-plus-circle" style="color: #0284c7; font-size: 18px;"></i>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 3. CAMPUS PICK-UP PLANNER ================= -->
+      <div id="screen-trip" class="screen">
+        <div class="header-banner bg-dark polka-bg-light">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="fa-solid fa-route" style="color: #38bdf8;"></i>
+              <span class="title-large" style="color: white; font-size: 16px;">Campus Pick-up Planner</span>
+            </div>
+            <span style="background: #0284c7; color: white; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 700;">LIVE GPS</span>
+          </div>
+
+          <!-- Dropdowns -->
+          <div style="display: flex; gap: 8px; margin-top: 14px;">
+            <div style="flex: 1;">
+              <div style="font-size: 9px; color: #94a3b8; font-weight: 700;">DEPARTURE</div>
+              <select style="width: 100%; padding: 6px; border-radius: 8px; border: none; font-size: 11px; font-weight: 700; margin-top: 2px; background: white;">
+                <option>Gedung Fakultas SI</option>
+                <option>Central Library</option>
+              </select>
+            </div>
+            <div style="flex: 1;">
+              <div style="font-size: 9px; color: #94a3b8; font-weight: 700;">CANTEEN STALL</div>
+              <select style="width: 100%; padding: 6px; border-radius: 8px; border: none; font-size: 11px; font-weight: 700; margin-top: 2px; background: white;">
+                <option>Stall 10 - Brewed Cafe</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding: 16px;">
+          <!-- Map Visual Mockup -->
+          <div class="map-container">
+            <div class="map-building" style="top: 20px; left: 20px;">FAK. SISTEM INFORMASI</div>
+            <div class="map-building" style="top: 20px; right: 20px;">LIBRARY</div>
+            <div class="map-route-line"></div>
+            
+            <div class="map-pin" style="background: #2563eb; top: 50px; right: 35px;">
+              <i class="fa-solid fa-person-walking"></i>
+            </div>
+            <div class="map-pin" style="background: #e11d48; top: 90px; left: 140px;">
+              <i class="fa-solid fa-store"></i> Stall Pickup
+            </div>
+          </div>
+
+          <!-- Walk Stats Card -->
+          <div style="background: #ffffff; border-radius: 16px; padding: 14px; border: 1px solid #e2e8f0; display: flex; justify-content: space-around; text-align: center;">
+            <div>
+              <div style="font-size: 10px; color: #64748b; font-weight: 700;">WALKING TIME</div>
+              <div style="font-size: 15px; font-weight: 800; color: #1e293b;">3 mins</div>
+            </div>
+            <div style="border-left: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; padding: 0 12px;">
+              <div style="font-size: 10px; color: #64748b; font-weight: 700;">FOOD PREP</div>
+              <div style="font-size: 15px; font-weight: 800; color: #f59e0b;">12 mins</div>
+            </div>
+            <div>
+              <div style="font-size: 10px; color: #0284c7; font-weight: 700;">DEPARTURE</div>
+              <div style="font-size: 13px; font-weight: 800; color: #0284c7;">Leave in 9 mins</div>
+            </div>
+          </div>
+
+          <!-- Directions Box -->
+          <div style="background: #f0f9ff; border: 1px solid #bae6fd; padding: 10px 12px; border-radius: 12px; margin-top: 12px; display: flex; gap: 8px; align-items: center;">
+            <i class="fa-solid fa-diamond-turn-right" style="color: #0284c7;"></i>
+            <span style="font-size: 11px; color: #0369a1; line-height: 1.3;">
+              Jalan keluar lobby Fakultas SI. Lewati taman tengah langsung menuju kantin.
+            </span>
+          </div>
+
+          <!-- Dual Buttons -->
+          <div style="display: flex; gap: 8px; margin-top: 16px;">
+            <button class="btn-primary" style="flex: 1.2; background: #0284c7;" onclick="triggerToast('Navigasi Live Aktif! Silakan jalan.')">
+              <i class="fa-solid fa-person-walking"></i> Start Walking Now
+            </button>
+            <button class="btn-primary" style="flex: 0.8; background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1;" onclick="switchTab('canteen')">
+              Order Food
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 4. SMART STUDENT WALLET ================= -->
+      <div id="screen-wallet" class="screen">
+        <div style="padding: 16px;">
+          <!-- Wallet Balance Card -->
+          <div class="polka-bg-light" style="background: linear-gradient(135deg, #f7c5cc, #f43f5e); padding: 18px; border-radius: 20px; color: white;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 10px; font-weight: 800; letter-spacing: 0.8px;">SMART STUDENT WALLET</span>
+              <i class="fa-solid fa-wallet" style="font-size: 18px;"></i>
+            </div>
+            <div style="font-size: 28px; font-weight: 800; margin: 6px 0 2px;">Rp 26.500</div>
+            <div style="font-size: 10px; opacity: 0.9;">Linked to <span class="user-display-name">Mahasiswa</span> • Sistem Informasi</div>
+          </div>
+
+          <!-- Quick Top Up -->
+          <div style="background: white; border: 1px solid #f1f5f9; border-radius: 16px; padding: 14px; margin-top: 14px;">
+            <span class="subtitle-label">QUICK TOP-UP AMOUNT</span>
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+              <button style="flex: 1; padding: 8px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;" onclick="triggerToast('Top Up +10k Berhasil!')">+10k</button>
+              <button style="flex: 1; padding: 8px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;" onclick="triggerToast('Top Up +25k Berhasil!')">+25k</button>
+              <button style="flex: 1; padding: 8px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;" onclick="triggerToast('Top Up +50k Berhasil!')">+50k</button>
+            </div>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div style="margin-top: 16px;">
+            <span class="subtitle-label">RECENT TRANSACTIONS</span>
+            
+            <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px;">
+              <!-- Item 1 -->
+              <div style="background: white; padding: 10px 12px; border-radius: 12px; border: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                  <div style="width: 32px; height: 32px; background: #ffebee; border-radius: 50%; color: #e11d48; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-arrow-up"></i>
+                  </div>
+                  <div>
+                    <div style="font-size: 12px; font-weight: 700;">Spicy Beef Ramen</div>
+                    <div style="font-size: 10px; color: #94a3b8;">Today, 08:55 PM</div>
+                  </div>
+                </div>
+                <span style="font-size: 12px; font-weight: 800; color: #1e293b;">- Rp 22.000</span>
+              </div>
+
+              <!-- Item 2 -->
+              <div style="background: white; padding: 10px 12px; border-radius: 12px; border: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                  <div style="width: 32px; height: 32px; background: #dcfce7; border-radius: 50%; color: #16a34a; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-arrow-down"></i>
+                  </div>
+                  <div>
+                    <div style="font-size: 12px; font-weight: 700;">Top-Up via Bank Transfer</div>
+                    <div style="font-size: 10px; color: #94a3b8;">Today, 09:12 AM</div>
+                  </div>
+                </div>
+                <span style="font-size: 12px; font-weight: 800; color: #16a34a;">+ Rp 25,000</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-primary" style="background: #f7c5cc; color: #1e293b; margin-top: 16px;" onclick="switchTab('canteen')">
+            <i class="fa-solid fa-cart-shopping"></i> Order Food with Wallet
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 5. PROFILE & TRACKERS ================= -->
+      <div id="screen-profile" class="screen">
+        <div class="header-banner bg-dark polka-bg-light" style="text-align: center; padding-top: 30px;">
+          <div style="position: relative; display: inline-block;">
+            <!-- Foto Kantin sebagai Avatar -->
+            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=300&auto=format&fit=crop" style="width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 2px solid white;">
+            <i class="fa-solid fa-circle-check" style="position: absolute; bottom: 2px; right: 2px; color: #10b981; background: white; border-radius: 50%;"></i>
+          </div>
+          <h3 style="font-size: 16px; color: white; margin-top: 6px;"><span class="user-display-name">Mahasiswa</span></h3>
+          <p style="font-size: 11px; color: #94a3b8;">Sistem Informasi • NIM <span id="user-display-nim">10123049</span></p>
+        </div>
+
+        <div style="padding: 16px;">
+          <!-- Grid 2 Feature Buttons -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+            <div style="background: #10b981; color: white; padding: 12px; border-radius: 14px; cursor: pointer;" onclick="triggerToast('Feature: Calorie Tracker Active')">
+              <i class="fa-solid fa-leaf" style="font-size: 18px; margin-bottom: 6px;"></i>
+              <div style="font-size: 10px; font-weight: 800;">CALORIE & ALLERGEN TRACKER</div>
+            </div>
+            
+            <div style="background: #6366f1; color: white; padding: 12px; border-radius: 14px; cursor: pointer;" onclick="switchTab('splitbill')">
+              <i class="fa-solid fa-users" style="font-size: 18px; margin-bottom: 6px;"></i>
+              <div style="font-size: 10px; font-weight: 800;">SPLIT BILL HUB 👥</div>
+            </div>
+          </div>
+
+          <!-- Line Skipper XP Card -->
+          <div class="polka-bg" style="background: #f97316; color: white; padding: 16px; border-radius: 16px; position: relative;">
+            <span style="font-size: 10px; font-weight: 800;">LINE SKIPPER POINTS</span>
+            <div style="font-size: 24px; font-weight: 800; margin: 2px 0;">1,450 XP</div>
+            <div style="font-size: 10px; opacity: 0.9;">You skipped 2.4 hours of physical queuing!</div>
+            <i class="fa-solid fa-award" style="position: absolute; right: 16px; top: 18px; font-size: 32px; color: #fef08a;"></i>
+          </div>
+
+          <!-- Redeemable Rewards -->
+          <div style="margin-top: 14px;">
+            <span class="subtitle-label">REDEEMABLE REWARDS</span>
+            <div style="background: white; border: 1px dashed #cbd5e1; padding: 12px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+              <div>
+                <span style="background: #ffebee; color: #e11d48; padding: 2px 6px; border-radius: 6px; font-size: 9px; font-weight: 700;">Special Promo</span>
+                <div style="font-size: 12px; font-weight: 700; margin-top: 2px;">Free Extra Egg Add-on</div>
+                <div style="font-size: 10px; color: #94a3b8;">Requires 250 Skipper XP</div>
+              </div>
+              <button style="background: #f7c5cc; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;" onclick="triggerToast('Voucher Telah Diklaim!')">Redeem</button>
+            </div>
+          </div>
+
+          <button class="btn-primary" style="background: #f1f5f9; color: #e11d48; margin-top: 20px; border: 1px solid #cbd5e1;" onclick="handleLogout()">
+            <i class="fa-solid fa-right-from-bracket"></i> Log Out
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 6. SPLIT BILL HUB ================= -->
+      <div id="screen-splitbill" class="screen">
+        <div class="header-banner bg-blue polka-bg">
+          <div class="header-nav-back">
+            <button class="btn-back" onclick="switchTab('profile')"><i class="fa-solid fa-arrow-left"></i></button>
+            <div>
+              <div style="font-size: 10px; font-weight: 700; color: #64748b;">DINE WITH FRIENDS</div>
+              <div class="title-large">Split Bill Hub 👥</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding: 16px;">
+          <!-- Group Code Box -->
+          <div style="background: #e0f2fe; border: 1px solid #bae6fd; padding: 12px; border-radius: 14px; display: flex; gap: 10px; align-items: center;">
+            <i class="fa-solid fa-qrcode" style="font-size: 24px; color: #0284c7;"></i>
+            <div>
+              <div style="font-size: 12px; font-weight: 800; color: #0369a1;">Group Code: #BITES-592</div>
+              <div style="font-size: 10px; color: #0284c7;">Share with classmates nearby to start ordering together.</div>
+            </div>
+          </div>
+
+          <!-- Invite Input -->
+          <div style="margin-top: 14px;">
+            <span class="subtitle-label">INVITE STUDENT NIM</span>
+            <div style="display: flex; gap: 8px; margin-top: 4px;">
+              <input type="text" placeholder="Enter student NIM or Name..." style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 12px;">
+              <button style="background: #0284c7; color: white; border: none; padding: 0 16px; border-radius: 10px; font-weight: 700; font-size: 12px;" onclick="triggerToast('Undangan Dikirim!')">Invite</button>
+            </div>
+          </div>
+
+          <!-- Participants List -->
+          <div style="margin-top: 16px;">
+            <div style="display: flex; justify-content: space-between;">
+              <span class="subtitle-label">GROUP PARTICIPANTS</span>
+              <span style="font-size: 10px; color: #0284c7; font-weight: 700;">3 members</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+              <!-- Member 1 -->
+              <div style="background: white; padding: 10px; border-radius: 12px; border: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <div style="width: 28px; height: 28px; background: #10b981; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;">M</div>
+                  <div>
+                    <div style="font-size: 12px; font-weight: 700;"><span class="user-display-name">Mahasiswa</span> (You)</div>
+                    <div style="font-size: 9px; color: #10b981; font-weight: 700;">Wallet Linked</div>
+                  </div>
+                </div>
+                <span style="font-size: 12px; font-weight: 800;">Rp 7.333</span>
+              </div>
+
+              <!-- Member 2 -->
+              <div style="background: white; padding: 10px; border-radius: 12px; border: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <div style="width: 28px; height: 28px; background: #6366f1; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;">B</div>
+                  <div>
+                    <div style="font-size: 12px; font-weight: 700;">Budi Santoso</div>
+                    <div style="font-size: 9px; color: #94a3b8;">NIM 10123041</div>
+                  </div>
+                </div>
+                <span style="font-size: 12px; font-weight: 800;">Rp 7.333</span>
+              </div>
+
+              <!-- Member 3 -->
+              <div style="background: white; padding: 10px; border-radius: 12px; border: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <div style="width: 28px; height: 28px; background: #f59e0b; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;">S</div>
+                  <div>
+                    <div style="font-size: 12px; font-weight: 700;">Siti Rahma</div>
+                    <div style="font-size: 9px; color: #94a3b8;">NIM 10123062</div>
+                  </div>
+                </div>
+                <span style="font-size: 12px; font-weight: 800;">Rp 7.333</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px; background: white; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; font-weight: 700; color: #64748b;">YOUR SHARE:</span>
+            <span style="font-size: 14px; font-weight: 800; color: #e11d48;">Rp 7.333</span>
+          </div>
+
+          <button class="btn-primary" style="background: #f7c5cc; color: #1e293b; margin-top: 12px;" onclick="triggerToast('Pembayaran Split Bill Disetujui!')">
+            <i class="fa-solid fa-users"></i> Approve & Pay My Share
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 7. REVIEWS & FEEDBACK ================= -->
+      <div id="screen-review" class="screen">
+        <div class="header-banner bg-yellow polka-bg">
+          <div class="header-nav-back">
+            <button class="btn-back" onclick="switchTab('canteen')"><i class="fa-solid fa-arrow-left"></i></button>
+            <div>
+              <div style="font-size: 10px; font-weight: 700; color: #64748b;">STUDENT FEEDBACK</div>
+              <div class="title-large" style="font-size: 17px;">Review: Spicy Beef Ramen</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding: 16px;">
+          <!-- Rating Overview -->
+          <div style="background: white; border: 1px solid #fef08a; padding: 14px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <span style="font-size: 26px; font-weight: 800; color: #1e293b;">4.8</span>
+              <span style="font-size: 12px; color: #94a3b8;">/5.0</span>
+              <div style="font-size: 10px; color: #94a3b8;">Based on 142 ratings</div>
+            </div>
+            <div style="color: #f59e0b; font-size: 16px;">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+          </div>
+
+          <!-- Latest Comments -->
+          <span class="subtitle-label" style="margin-top: 16px; display: block;">LATEST COMMENTS</span>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
+            <!-- Comment 1 -->
+            <div style="background: white; padding: 12px; border-radius: 14px; border: 1px solid #f1f5f9;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <div style="width: 26px; height: 26px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800;">R</div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">Rian (Sistem Informasi)</div>
+                    <div style="font-size: 9px; color: #94a3b8;">1 hour ago</div>
+                  </div>
+                </div>
+                <span style="background: #fef3c7; color: #d97706; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700;">⭐ 5.0</span>
+              </div>
+              <p style="font-size: 11px; color: #475569; margin-top: 8px; line-height: 1.4;">
+                Porsinya pas banget buat kantong mahasiswa. Rasa ramennya juga berani bumbu. Pokoknya mantap!
+              </p>
+            </div>
+
+            <!-- Comment 2 -->
+            <div style="background: white; padding: 12px; border-radius: 14px; border: 1px solid #f1f5f9;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <div style="width: 26px; height: 26px; background: #fce7f3; color: #ec4899; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800;">S</div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700;">Siti (Sistem Informasi)</div>
+                    <div style="font-size: 9px; color: #94a3b8;">Yesterday</div>
+                  </div>
+                </div>
+                <span style="background: #fef3c7; color: #d97706; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700;">⭐ 4.0</span>
+              </div>
+              <p style="font-size: 11px; color: #475569; margin-top: 8px; line-height: 1.4;">
+                Rasa mantap! Untung bisa pesan duluan lewat aplikasi, jadi pas jam istirahat nggak perlu ikutan antre panjang.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 8. CROWD PREVENTION RADAR ================= -->
+      <div id="screen-radar" class="screen">
+        <div class="header-banner polka-bg-light" style="background-color: #ef4444; color: white;">
+          <div class="header-nav-back">
+            <button class="btn-back" onclick="switchTab('canteen')"><i class="fa-solid fa-arrow-left"></i></button>
+            <div>
+              <div style="font-size: 9px; font-weight: 700; opacity: 0.9;">CROWD PREVENTION RADAR</div>
+              <div class="title-large" style="color: white; font-size: 16px;">Canteen Crowd Density 📊</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding: 16px;">
+          <p style="font-size: 11px; color: #64748b; line-height: 1.3; text-align: center;">
+            Our live sensor data monitors wifi connections to gauge peak campus rush times.
+          </p>
+
+          <!-- Warning Box -->
+          <div style="background: #ffebee; border: 1px solid #fecdd3; padding: 12px; border-radius: 14px; margin-top: 12px; display: flex; gap: 10px; align-items: flex-start;">
+            <i class="fa-solid fa-users-slash" style="color: #dc2626; font-size: 18px; margin-top: 2px;"></i>
+            <div>
+              <div style="font-size: 12px; font-weight: 800; color: #dc2626;">Peak Hour Warning (85% Busy)</div>
+              <div style="font-size: 10px; color: #991b1b; margin-top: 2px;">Order wait time may take up to 15–18 mins. Pre-order now to bypass the physical queue!</div>
+            </div>
+          </div>
+
+          <!-- Traffic by Stall -->
+          <span class="subtitle-label" style="margin-top: 16px; display: block;">TRAFFIC BY CANTEEN STALL</span>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+            <div style="background: white; padding: 10px 12px; border-radius: 12px; border: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 12px; font-weight: 700;">Stall 14 – Happy Chicken</div>
+                <div style="font-size: 10px; color: #d97706;">⏱️ ~12 Mins Wait</div>
+              </div>
+              <span style="background: #fef3c7; color: #d97706; padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 700;">Moderate</span>
+            </div>
+
+            <div style="background: white; padding: 10px 12px; border-radius: 12px; border: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 12px; font-weight: 700;">Stall 10 – Brewed Awakening</div>
+                <div style="font-size: 10px; color: #16a34a;">⏱️ ~4 Mins Wait</div>
+              </div>
+              <span style="background: #dcfce7; color: #16a34a; padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 700;">Very Quiet</span>
+            </div>
+          </div>
+
+          <button class="btn-primary" style="margin-top: 80px;" onclick="switchTab('canteen')">
+            <i class="fa-solid fa-arrow-left"></i> Return to Canteen
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 9. ORDER CONFIRMED & QUEUE TICKET ================= -->
+      <div id="screen-confirmed" class="screen">
+        <div style="padding: 24px 16px; text-align: center;">
+          <div style="width: 56px; height: 56px; background: #d1e7dd; color: #0f5132; border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h3 style="font-size: 20px; color: #1e293b;">Order Confirmed!</h3>
+          <p style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Your transaction was processed successfully</p>
+
+          <!-- Ticket Box -->
+          <div class="polka-bg" style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 18px; margin-top: 16px;">
+            <span class="subtitle-label">YOUR QUEUE TICKET</span>
+            <div style="font-size: 42px; font-weight: 800; color: #1e293b; margin: 2px 0;">#856</div>
+            <div style="display: flex; justify-content: space-around; border-top: 1px dashed #cbd5e1; padding-top: 10px; margin-top: 10px;">
+              <div>
+                <div style="font-size: 9px; color: #94a3b8;">ESTIMATED WAIT</div>
+                <div style="font-size: 11px; font-weight: 800; color: #e11d48;">~ 15 Mins</div>
+              </div>
+              <div style="border-left: 1px solid #f1f5f9; padding-left: 12px;">
+                <div style="font-size: 9px; color: #94a3b8;">KITCHEN STATUS</div>
+                <div style="font-size: 11px; font-weight: 800; color: #d97706;">Preparing 🍳</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Receipt Summary Box -->
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-top: 12px; text-align: left;">
+            <span class="subtitle-label">RECEIPT SUMMARY</span>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-top: 4px;">
+              <span id="receiptItemName">Spicy Beef Ramen (x1)</span>
+              <span id="receiptPrice">Rp 22.000</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-top: 4px;">
+              <span>Transaction ID</span>
+              <span>DB-74829374</span>
+            </div>
+          </div>
+
+          <!-- Dual Buttons Bottom -->
+          <div style="display: flex; gap: 8px; margin-top: 20px;">
+            <button class="btn-primary" style="flex: 1; background: #d7e9f7; color: #1e293b;" onclick="switchTab('canteen')">
+              <i class="fa-solid fa-store"></i> Shop More
+            </button>
+            <button class="btn-primary" style="flex: 1; background: #1e293b; color: white;" onclick="switchTab('trip')">
+              <i class="fa-solid fa-route"></i> Plan Pickup Trip
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Product Detail Modal Sheet -->
+    <div id="productModal" class="modal-overlay">
+      <div class="modal-sheet">
+        <div style="width: 36px; height: 4px; background: #e2e8f0; border-radius: 10px; margin: 0 auto 12px;"></div>
+        
+        <img id="modalImg" src="" style="width: 100%; height: 130px; object-fit: cover; border-radius: 16px;">
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 12px;">
+          <div>
+            <span id="modalRating" style="background: #fff3c4; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700;">⭐ 4.9</span>
+            <h3 id="modalTitle" style="font-size: 16px; margin-top: 2px;">Item Title</h3>
+            <span id="modalStall" style="font-size: 10px; color: #94a3b8;">Stall Name</span>
+          </div>
+          <span id="modalPrice" style="font-size: 15px; font-weight: 800; background: #f1f5f9; padding: 4px 8px; border-radius: 8px;">Rp 0</span>
+        </div>
+
+        <button style="margin-top: 10px; width: 100%; background: #fff3c4; border: none; padding: 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #1e293b; cursor: pointer;" onclick="closeDetailModal(); switchTab('review');">
+          <i class="fa-solid fa-comments"></i> Lihat Ulasan & Feedback Mahasiswa
+        </button>
+
+        <button class="btn-primary" style="margin-top: 12px; background: #f7c5cc; color: #1e293b;" onclick="closeDetailModal(); switchTab('confirmed'); triggerToast('Order CanteenFlow Dibuat!');">
+          Order & Pay Now
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="switchTab('home')">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('canteen')">
+        <i class="fa-solid fa-store"></i>
+        <span>Canteen</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('trip')">
+        <i class="fa-solid fa-route"></i>
+        <span>Trip Plan</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('wallet')">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Wallet</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('profile')">
+        <i class="fa-solid fa-user"></i>
+        <span>Profile</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Login Handling
+    function handleLogin(e) {
+      if(e) e.preventDefault();
+      
+      const name = document.getElementById('inputName').value || 'Mahasiswa';
+      const nim = document.getElementById('inputNIM').value || '10123049';
+
+      updateUserProfile(name, nim);
+      
+      // Tampilkan bottom navbar
+      document.querySelector('.bottom-nav').style.display = 'flex';
+      
+      // Masuk ke Home Screen
+      switchTab('home');
+      triggerToast(`Selamat Datang, ${name}!`);
+    }
+
+    function quickLoginDemo() {
+      document.getElementById('inputName').value = "Andi Wijaya";
+      document.getElementById('inputNIM').value = "10123049";
+      handleLogin();
+    }
+
+    function handleLogout() {
+      // Sembunyikan navbar dan balik ke layar login
+      document.querySelector('.bottom-nav').style.display = 'none';
+      switchTab('login');
+      triggerToast('Berhasil Log Out!');
+    }
+
+    function updateUserProfile(name, nim) {
+      document.querySelectorAll('.user-display-name').forEach(el => el.innerText = name);
+      const nimEl = document.getElementById('user-display-nim');
+      if (nimEl) nimEl.innerText = nim;
+    }
+
+    // Navigation Switching Logic
+    function switchTab(tabId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      const targetScreen = document.getElementById(`screen-${tabId}`);
+      if (targetScreen) targetScreen.classList.add('active');
+
+      const mainTabs = ['home', 'canteen', 'trip', 'wallet', 'profile'];
+      const index = mainTabs.indexOf(tabId);
+      if (index !== -1) {
+        document.querySelectorAll('.nav-item')[index].classList.add('active');
+      }
+    }
+
+    // Dynamic Modal Control
+    function openDetailModal(title, stall, price, rating, img) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalStall').innerText = stall;
+      document.getElementById('modalPrice').innerText = price;
+      document.getElementById('modalRating').innerText = rating;
+      document.getElementById('modalImg').src = img;
+      
+      document.getElementById('receiptItemName').innerText = `${title} (x1)`;
+      document.getElementById('receiptPrice').innerText = price;
+
+      document.getElementById('productModal').classList.add('active');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('productModal').classList.remove('active');
+    }
+
+    document.getElementById('productModal').addEventListener('click', function(e) {
+      if (e.target === this) closeDetailModal();
+    });
+
+    // Toast Notification Trigger
+    function triggerToast(msg) {
+      const toast = document.getElementById('appToast');
+      document.getElementById('toastMessage').innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+</html>s
